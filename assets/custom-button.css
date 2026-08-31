@@ -1,0 +1,81 @@
+.custom-button {
+    /* Minimum breathing room between label and arrow. Only bites at fit-content
+       width; at a fixed width the label's flex-grow supplies the real spacing. */
+    --custom-button-gap: 0.8rem;
+    --custom-button-padding-block: 1.4rem;
+    --custom-button-padding-inline: 2.2rem;
+    --custom-button-font-size: 1.6rem;
+    --custom-button-icon-width: 2.5rem;
+    --custom-button-transition: 0.35s;
+
+    /* `isolation` scopes the fill's negative z-index to this button, so it sits
+       above the base background but still behind the label and arrow. */
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--custom-button-gap);
+    max-width: 100%;
+    padding: var(--custom-button-padding-block) var(--custom-button-padding-inline);
+    border-radius: var(--custom-button-radius);
+    background-color: var(--custom-button-background);
+    color: var(--custom-button-text);
+    font-family: var(--font-body-family);
+    font-size: var(--custom-button-font-size);
+    letter-spacing: var(--letter-spacing-sm, 0.1em);
+    line-height: 1.2;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color var(--custom-button-transition) ease;
+  }
+
+  /* Takes the space the arrow leaves and centres inside it. That, rather than
+     centring the whole row, is what matches the design at a fixed width. */
+  .custom-button__label {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  /* The hover fill. Grows from the left on the way in and retreats back to the
+     left on the way out, because the origin stays put in both directions. */
+  .custom-button::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--custom-button-hover-background);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--custom-button-transition) ease;
+  }
+
+  .custom-button:hover,
+  .custom-button:focus-visible {
+    color: var(--custom-button-hover-text);
+  }
+
+  .custom-button:hover::before,
+  .custom-button:focus-visible::before {
+    transform: scaleX(1);
+  }
+
+  .custom-button[aria-disabled='true'] {
+    cursor: default;
+  }
+
+  .custom-button__icon {
+    flex: 0 0 auto;
+    width: var(--custom-button-icon-width);
+    height: auto;
+    aspect-ratio: 25 / 11;
+    color: currentcolor;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .custom-button,
+    .custom-button::before {
+      transition-duration: 0s;
+    }
+  }

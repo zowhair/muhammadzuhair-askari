@@ -1,0 +1,360 @@
+<script src="{{ 'custom-product-grid.js' | asset_url }}" type="module"></script>
+
+<custom-product-grid
+  class="custom-product-grid page-width"
+  data-auto-add-id="52440687640874"
+  style="
+    --cpg-padding-top: {{ section.settings.padding_top }}px;
+    --cpg-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --cpg-grid-gap: {{ section.settings.grid_gap }}px;
+    --cpg-grid-gap-mobile: {{ section.settings.grid_gap_mobile }}px;
+  "
+>
+  {%- if section.settings.heading != blank -%}
+    <h2 class="custom-product-grid__heading inline-richtext {{ section.settings.heading_size }}">
+      {{ section.settings.heading }}
+    </h2>
+  {%- endif -%}
+
+  <div class="custom-product-grid__grid">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign product = block.settings.product
+        assign tile_image = block.settings.image
+        if tile_image == blank
+          assign tile_image = product.featured_image
+        endif
+        assign modal_id = 'CpgModal-' | append: section.id | append: '-' | append: block.id
+      -%}
+      <div
+        class="custom-product-grid__item"
+        data-cpg-modal-id="{{ modal_id }}"
+        {{ block.shopify_attributes }}
+      >
+        {%- if tile_image != blank -%}
+          {{
+            tile_image
+            | image_url: width: 1100
+            | image_tag:
+              class: 'custom-product-grid__image',
+              widths: '375, 550, 750, 1100',
+              sizes: '(min-width: 750px) 33vw, 50vw',
+              loading: 'lazy'
+          }}
+        {%- else -%}
+          {%- assign placeholder = 'product-apparel-' | append: forloop.index -%}
+          {{ placeholder | placeholder_svg_tag: 'custom-product-grid__image custom-product-grid__image--placeholder' }}
+        {%- endif -%}
+
+        <span
+          class="custom-product-grid__dot"
+          data-cpg-open="{{ modal_id }}"
+          style="--cpg-dot-x: {{ block.settings.dot_x }}%; --cpg-dot-y: {{ block.settings.dot_y }}%;"
+          aria-haspopup="dialog"
+          aria-label="{{ product.title | default: 'Example product' | escape }}"
+        >
+          {{ 'hotspot-dot.svg' | inline_asset_content }}
+        </span>
+      </div>
+    {%- endfor -%}
+  </div>
+
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign product = block.settings.product
+      assign modal_image = block.settings.image
+      if modal_image == blank
+        assign modal_image = product.featured_image
+      endif
+      assign modal_id = 'CpgModal-' | append: section.id | append: '-' | append: block.id
+    -%}
+    <dialog
+      class="custom-product-grid__modal"
+      id="{{ modal_id }}"
+      data-cpg-modal
+      {% if product != blank %}
+        data-product-id="{{ product.id }}"
+        data-product-handle="{{ product.handle }}"
+      {% endif %}
+      aria-label="{{ product.title | default: 'Example product' | escape }}"
+    >
+      <div class="custom-product-grid__modal-inner">
+        <button
+          type="button"
+          class="custom-product-grid__close"
+          data-cpg-close
+          aria-label="{{ 'accessibility.close' | t }}"
+        >
+          <svg viewBox="0 0 18 18" fill="none" focusable="false" aria-hidden="true">
+            <path d="M1 1l16 16M17 1L1 17" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </button>
+
+        <div class="custom-product-grid__modal-summary">
+          <div class="custom-product-grid__modal-media">
+            {%- if modal_image != blank -%}
+              {{
+                modal_image
+                | image_url: width: 600
+                | image_tag: class: 'custom-product-grid__modal-image', widths: '300, 450, 600', sizes: '300px'
+              }}
+            {%- else -%}
+              {%- assign placeholder = 'product-apparel-' | append: forloop.index -%}
+              {{ placeholder | placeholder_svg_tag: 'custom-product-grid__modal-image' }}
+            {%- endif -%}
+          </div>
+          <div class="custom-product-grid__modal-info">
+            <h3 class="custom-product-grid__modal-title">{{ product.title | default: 'Example product' }}</h3>
+            <p class="custom-product-grid__modal-price" data-cpg-price>
+              {%- if product != blank -%}
+                {{ product.selected_or_first_available_variant.price | money }}
+              {%- else -%}
+                {{ 98000 | money }}
+              {%- endif -%}
+            </p>
+            {%- assign description = product.description | strip_html | truncatewords: 24 -%}
+            {%- if description != blank -%}
+              <p class="custom-product-grid__modal-description">{{ description }}</p>
+            {%- endif -%}
+          </div>
+        </div>
+
+        {%- if product != blank -%}
+          <form
+            data-cpg-form
+            data-option-count="{% if product.has_only_default_variant %}0{% else %}{{ product.options_with_values.size }}{% endif %}"
+          >
+            {%- unless product.has_only_default_variant -%}
+              {%- for option in product.options_with_values -%}
+                {%- liquid
+                  assign option_index = forloop.index0
+                  assign option_name_down = option.name | downcase
+                  assign is_color = false
+                  if option_name_down == 'color' or option_name_down == 'colour'
+                    assign is_color = true
+                  endif
+                -%}
+                <fieldset class="custom-product-grid__option">
+                  <legend class="custom-product-grid__option-label">{{ option.name }}</legend>
+
+                  {%- if is_color -%}
+                    <div class="custom-product-grid__swatches">
+                      {%- for value in option.values -%}
+                        {%- liquid
+                          if value.swatch.color
+                            assign swatch_color = 'rgb(' | append: value.swatch.color.rgb | append: ')'
+                          else
+                            assign swatch_color = value | downcase
+                          endif
+                        -%}
+                        <label class="custom-product-grid__swatch" style="--cpg-swatch: {{ swatch_color }};">
+                          <input
+                            type="radio"
+                            name="option-{{ option_index }}"
+                            value="{{ value | escape }}"
+                            class="visually-hidden"
+                            {% if forloop.first %}
+                              checked
+                            {% endif %}
+                          >
+                          <span>{{ value }}</span>
+                        </label>
+                      {%- endfor -%}
+                    </div>
+                  {%- else -%}
+                    <div class="custom-product-grid__select">
+                      <select name="option-{{ option_index }}" data-cpg-option aria-label="{{ option.name | escape }}">
+                        <option value="" selected>Choose your {{ option.name | downcase }}</option>
+                        {%- for value in option.values -%}
+                          <option value="{{ value | escape }}">{{ value }}</option>
+                        {%- endfor -%}
+                      </select>
+                      <svg
+                        class="custom-product-grid__select-arrow"
+                        viewBox="0 0 14 8"
+                        fill="none"
+                        focusable="false"
+                        aria-hidden="true"
+                      >
+                        <path d="M1 1l6 6 6-6" stroke="currentColor" stroke-width="1.4" />
+                      </svg>
+                    </div>
+                  {%- endif -%}
+                </fieldset>
+              {%- endfor -%}
+            {%- endunless -%}
+
+            <input
+              type="hidden"
+              name="id"
+              value="{% if product.has_only_default_variant %}{{ product.selected_or_first_available_variant.id }}{% endif %}"
+            >
+
+            <p class="custom-product-grid__error" data-cpg-error hidden>
+              {{ 'sections.cart.cart_error' | t }}
+            </p>
+
+            <button
+              type="submit"
+              class="custom-product-grid__submit"
+              data-cpg-submit
+              data-add-label="{{ 'products.product.add_to_cart' | t }}"
+              data-sold-out-label="{{ 'products.product.sold_out' | t }}"
+              data-added-label="{{ 'products.product.add_to_cart' | t }} ✓"
+            >
+              <span data-cpg-submit-label>{{ 'products.product.add_to_cart' | t }}</span>
+              <svg viewBox="0 0 25 11" fill="none" focusable="false" aria-hidden="true">
+                <path d="M0.7 5.5h23.1M19.4 1.2 23.8 5.5l-4.4 4.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <script type="application/json" data-cpg-variants>
+              [
+                {%- for variant in product.variants -%}
+                  {
+                    "id": {{ variant.id }},
+                    "available": {{ variant.available }},
+                    "options": {{ variant.options | json }},
+                    "price": {{ variant.price | money | json }}
+                  }{% unless forloop.last %},{% endunless %}
+                {%- endfor -%}
+              ]
+            </script>
+          </form>
+        {%- else -%}
+          <button type="button" class="custom-product-grid__submit" disabled>
+            <span>{{ 'products.product.add_to_cart' | t }}</span>
+          </button>
+        {%- endif -%}
+      </div>
+    </dialog>
+  {%- endfor -%}
+</custom-product-grid>
+
+{{ 'custom-product-grid.css' | asset_url | stylesheet_tag }}
+{% schema %}
+{
+  "name": "Custom product grid",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Tisso vison in the wild"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "options": [
+        { "value": "h2", "label": "Small" },
+        { "value": "h1", "label": "Medium" },
+        { "value": "h0", "label": "Large" }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "label": "Grid gap",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "grid_gap_mobile",
+      "label": "Grid gap on mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Product",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Falls back to the product's featured image."
+        },
+        {
+          "type": "range",
+          "id": "dot_x",
+          "label": "Dot horizontal position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "dot_y",
+          "label": "Dot vertical position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom product grid",
+      "blocks": [
+        { "type": "product" },
+        { "type": "product" },
+        { "type": "product" },
+        { "type": "product" },
+        { "type": "product" },
+        { "type": "product" }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -450,6 +450,9 @@
         "label": "Image shape"
       }
     },
+    "custom_banner": {
+      "name": "Custom Banner"
+    },
     "announcement-bar": {
       "name": "Announcement bar",
       "settings": {
