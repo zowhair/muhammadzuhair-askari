@@ -1,0 +1,124 @@
+{%- liquid
+  assign navbar_settings = block.settings
+  assign logo = navbar_settings.logo
+
+  if logo == blank
+    assign logo = settings.logo
+  endif
+
+  if navbar_settings.background_color != blank or navbar_settings.text_color != blank
+    assign color_class = 'color-custom-' | append: block.id
+  endif
+-%}
+
+{%- if color_class -%}
+  {%- style -%}
+    .custom-navbar.color-custom-{{ block.id }} {
+      {%- if navbar_settings.background_color != blank %}
+        background-color: {{ navbar_settings.background_color }};
+      {%- endif %}
+      {%- if navbar_settings.text_color != blank %}
+        color: {{ navbar_settings.text_color }};
+      {%- endif %}
+    }
+  {%- endstyle -%}
+{%- endif -%}
+
+<script src="{{ 'custom-navbar.js' | asset_url }}" type="module"></script>
+
+<custom-navbar
+  class="custom-navbar page-width spacing-style {{ color_class }}"
+  data-open="false"
+  style="
+    {% render 'spacing-style', settings: navbar_settings %}
+    {% if navbar_settings.panel_background_color != blank %}
+      --custom-navbar-panel-background: {{ navbar_settings.panel_background_color }};
+    {% endif %}
+    --custom-navbar-logo-width: {{ navbar_settings.logo_width }}px;
+  "
+  {{ block.shopify_attributes }}
+>
+  <div class="custom-navbar__bar">
+    <button
+      class="custom-navbar__toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="custom-navbar-panel-{{ block.id }}"
+      aria-label="{{ 'sections.header.menu' | t }}"
+    >
+      <svg
+        class="custom-navbar__icon custom-navbar__icon--menu"
+        viewBox="0 0 28 18"
+        fill="none"
+        focusable="false"
+        aria-hidden="true"
+      >
+        <path d="M0 1h28M0 9h28M0 17h28" stroke="currentColor" stroke-width="1.6" />
+      </svg>
+      <svg
+        class="custom-navbar__icon custom-navbar__icon--close"
+        viewBox="0 0 22 22"
+        fill="none"
+        focusable="false"
+        aria-hidden="true"
+      >
+        <path d="M1 1l20 20M21 1L1 21" stroke="currentColor" stroke-width="1.6" />
+      </svg>
+    </button>
+
+    {%- if navbar_settings.logo_link != blank -%}
+      <a class="custom-navbar__logo" href="{{ navbar_settings.logo_link }}">
+    {%- else -%}
+      <span class="custom-navbar__logo">
+    {%- endif -%}
+    {%- if logo != blank -%}
+      {{
+        logo
+        | image_url: width: 151
+        | image_tag: widths: '150, 200', sizes: 'var(--custom-navbar-logo-width)', alt: logo.alt
+        | default: shop.name, class: 'custom-navbar__logo-image'
+      }}
+    {%- else -%}
+      <span class="custom-navbar__logo-text">{{ shop.name }}</span>
+    {%- endif -%}
+    {%- if navbar_settings.logo_link != blank -%}
+      </a>
+    {%- else -%}
+      </span>
+    {%- endif -%}
+  </div>
+
+  {%- comment -%}
+    One instance of the text and button serves both layouts. Above the
+    breakpoint every wrapper here is `display: contents`, so the text and
+    button promote to grid items of the bar; below it this is the
+    collapsible row. It sits outside `__bar` so that on mobile it is a plain
+    block child rather than a grid item — an `fr` track resolves to zero
+    inside a grid item whose own height is indefinite.
+  {%- endcomment -%}
+  <div class="custom-navbar__panel" id="custom-navbar-panel-{{ block.id }}">
+    <div class="custom-navbar__panel-inner">
+      <div class="custom-navbar__panel-content">
+        {%- if navbar_settings.text != blank -%}
+          <p class="custom-navbar__text">{{ navbar_settings.text }}</p>
+        {%- endif -%}
+
+        <div class="custom-navbar__action">
+          {% render 'custom-button',
+            label: navbar_settings.button_label,
+            link: navbar_settings.button_link,
+            open_in_new_tab: navbar_settings.button_open_in_new_tab,
+            background_color: navbar_settings.button_background_color,
+            text_color: navbar_settings.button_text_color,
+            hover_background_color: navbar_settings.button_hover_background_color,
+            hover_text_color: navbar_settings.button_hover_text_color,
+            border_radius: navbar_settings.button_border_radius,
+            class: 'custom-navbar__button'
+          %}
+        </div>
+      </div>
+    </div>
+  </div>
+</custom-navbar>
+
+{{ 'custom-navbar.css' | asset_url | stylesheet_tag }}

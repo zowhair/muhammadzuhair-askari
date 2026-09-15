@@ -1,0 +1,138 @@
+{%- liquid
+  assign bar_settings = block.settings
+  assign plain_text = bar_settings.text | strip_newlines | strip_html | strip
+
+  assign has_background_color = false
+  if bar_settings.background_color != blank and bar_settings.background_color.alpha != 0
+    assign has_background_color = true
+  endif
+
+  if has_background_color or bar_settings.text_color != blank
+    assign color_class = 'color-custom-' | append: block.id
+  endif
+
+  # Typography presets resolved here; Horizon resolved these through its
+  # global `custom-typography` utilities, which Dawn does not have.
+  case bar_settings.line_height
+    when 'tight'
+      assign line_height = '1.2'
+    when 'loose'
+      assign line_height = '1.8'
+    else
+      assign line_height = '1.5'
+  endcase
+
+  case bar_settings.letter_spacing
+    when 'tight'
+      assign letter_spacing = '0'
+    when 'loose'
+      assign letter_spacing = '0.12em'
+    else
+      assign letter_spacing = '0.05em'
+  endcase
+-%}
+
+{%- if color_class -%}
+  {%- style -%}
+    .banner-bar.color-custom-{{ block.id }} {
+      {%- if has_background_color %}
+        background-color: {{ bar_settings.background_color }};
+      {%- endif %}
+      {%- if bar_settings.text_color != blank %}
+        color: {{ bar_settings.text_color }};
+      {%- endif %}
+    }
+  {%- endstyle -%}
+{%- endif -%}
+
+{%- unless plain_text == blank -%}
+  <div
+    class="
+      banner-bar
+      spacing-style
+      {{ color_class }}
+      {% if bar_settings.show_top_border %}banner-bar--bordered{% endif %}
+    "
+    style="
+      {% render 'spacing-style', settings: bar_settings %}
+      {% if bar_settings.border_color != blank %}--banner-bar-border-color: {{ bar_settings.border_color }};{% endif %}
+    "
+    {{ block.shopify_attributes }}
+  >
+    <div class="banner-bar__inner banner-bar__inner--{{ bar_settings.content_width }}">
+      <div
+        class="banner-bar__text"
+        style="
+          --banner-bar-font: {{ bar_settings.font }};
+          --banner-bar-font-size: {{ bar_settings.font_size }};
+          {% if bar_settings.weight != blank %}--banner-bar-font-weight: {{ bar_settings.weight }};{% endif %}
+          --banner-bar-line-height: {{ line_height }};
+          --banner-bar-letter-spacing: {{ letter_spacing }};
+          --banner-bar-case: {{ bar_settings.case }};
+          --text-align: {{ bar_settings.alignment }};
+        "
+      >
+        {{ bar_settings.text }}
+      </div>
+    </div>
+
+    {%- if bar_settings.link != blank -%}
+      <a
+        class="banner-bar__link"
+        href="{{ bar_settings.link }}"
+        {% if bar_settings.open_in_new_tab %}
+          target="_blank"
+          rel="noopener noreferrer"
+        {% endif %}
+      >
+        <span class="visually-hidden">{{ plain_text }}</span>
+      </a>
+    {%- endif -%}
+  </div>
+{%- endunless -%}
+
+{% stylesheet %}
+  .banner-bar {
+    /* spacing-style output references this scale; Dawn doesn't define it */
+    --spacing-scale: 1;
+
+    position: relative;
+    width: 100%;
+    padding: var(--padding-block-start, 0) var(--padding-inline-end, 0) var(--padding-block-end, 0)
+      var(--padding-inline-start, 0);
+    background-color: rgb(var(--color-background));
+    color: rgb(var(--color-foreground));
+  }
+
+  .banner-bar--bordered {
+    border-block-start: 1px solid var(--banner-bar-border-color, rgba(var(--color-foreground), 0.2));
+  }
+
+  .banner-bar__inner {
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  .banner-bar__inner--page-width {
+    max-width: var(--page-width);
+  }
+
+  .banner-bar__text {
+    font-family: var(--banner-bar-font, var(--font-body-family));
+    font-size: var(--banner-bar-font-size, 1.4rem);
+    font-weight: var(--banner-bar-font-weight, inherit);
+    line-height: var(--banner-bar-line-height, 1.2);
+    letter-spacing: var(--banner-bar-letter-spacing, 0.05em);
+    text-transform: var(--banner-bar-case, none);
+    text-align: var(--text-align, center);
+  }
+
+  .banner-bar__text > * {
+    margin-block: 0;
+  }
+
+  .banner-bar__link {
+    position: absolute;
+    inset: 0;
+  }
+{% endstylesheet %}

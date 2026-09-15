@@ -1,0 +1,184 @@
+.custom-navbar {
+    --custom-navbar-padding-inline: 4rem;
+    --custom-navbar-gap: 2.4rem;
+    --custom-navbar-transition: 0.35s;
+    --spacing-scale: 1;
+
+    display: block;
+    position: relative;
+    z-index: var(--layer-flat, 1);
+    padding-block: var(--padding-block-start, 0) var(--padding-block-end, 0);
+    background-color: rgb(var(--color-background));
+    color: rgb(var(--color-foreground));
+  }
+
+  .custom-navbar__logo {
+    display: flex;
+    align-items: center;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .custom-navbar__logo-image {
+    display: block;
+    width: var(--custom-navbar-logo-width);
+    height: auto;
+  }
+
+  .custom-navbar__logo-text {
+    font-size: 2.4rem;
+    letter-spacing: var(--letter-spacing-sm, 0.1em);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .custom-navbar__text {
+    margin: 0;
+  }
+
+  .custom-navbar__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    width: fit-content;
+  }
+
+  .custom-navbar__icon {
+    width: 2.8rem;
+    height: auto;
+  }
+
+  /* The toggle swaps glyphs rather than the whole control, so focus survives it. */
+  .custom-navbar__icon--close,
+  .custom-navbar[data-open='true'] .custom-navbar__icon--menu {
+    display: none;
+  }
+
+  .custom-navbar[data-open='true'] .custom-navbar__icon--close {
+    display: block;
+  }
+
+  @media screen and (max-width: 767px) {
+    .custom-navbar {
+      --custom-navbar-padding-inline: 2.4rem;
+
+      /* Block padding moves to the bar so the panel can sit flush beneath it. */
+      padding-block: 0;
+    }
+
+    .custom-navbar__bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: var(--custom-navbar-gap);
+      padding: var(--padding-block-start, 0px) var(--custom-navbar-padding-inline)
+        var(--padding-block-end, 0px);
+    }
+
+    .custom-navbar__logo {
+      grid-column: 2;
+      justify-content: center;
+    }
+
+    /* `0fr -> 1fr` animates to the content's own height without a magic number;
+       `__panel-inner` supplies the overflow clip the track needs. */
+    .custom-navbar__panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows var(--custom-navbar-transition) ease;
+    }
+
+    .custom-navbar[data-open='true'] .custom-navbar__panel {
+      grid-template-rows: 1fr;
+    }
+
+    .custom-navbar__panel-inner {
+      overflow: hidden;
+      min-height: 0;
+
+      /* Keeps the collapsed panel out of the tab order, but not until it has
+         finished closing — hence the delay rather than a duration. */
+      visibility: hidden;
+      transition: visibility 0s linear var(--custom-navbar-transition);
+    }
+
+    .custom-navbar[data-open='true'] .custom-navbar__panel-inner {
+      visibility: visible;
+      transition-delay: 0s;
+    }
+
+    /* Padding lives below the clip so the collapsed panel measures a true zero. */
+    .custom-navbar__panel-content {
+      padding: 2.8rem var(--custom-navbar-padding-inline) 3.2rem;
+      background-color: var(--custom-navbar-panel-background, rgb(0 0 0 / var(--opacity-5, 0.05)));
+      text-align: center;
+      opacity: 0;
+      transform: translateY(-0.8rem);
+      transition: opacity var(--custom-navbar-transition) ease,
+        transform var(--custom-navbar-transition) ease;
+    }
+
+    .custom-navbar[data-open='true'] .custom-navbar__panel-content {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .custom-navbar__text {
+      margin-block-end: 2rem;
+    }
+
+    .custom-navbar__button {
+      width: 100%;
+    }
+  }
+
+  @media screen and (min-width: 768px) {
+    /* The navbar itself is the grid, so both the bar and the panel can dissolve
+       and hand their children straight to it. */
+    .custom-navbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: var(--custom-navbar-gap);
+      padding-inline: var(--custom-navbar-padding-inline);
+    }
+
+    .custom-navbar__bar,
+    .custom-navbar__panel,
+    .custom-navbar__panel-inner,
+    .custom-navbar__panel-content {
+      display: contents;
+    }
+
+    .custom-navbar__toggle {
+      display: none;
+    }
+
+    .custom-navbar__logo {
+      grid-column: 1;
+    }
+
+    .custom-navbar__text {
+      grid-column: 2;
+      text-align: center;
+    }
+
+    .custom-navbar__action {
+      grid-column: 3;
+      justify-self: end;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .custom-navbar__panel,
+    .custom-navbar__panel-inner,
+    .custom-navbar__panel-content {
+      transition-duration: 0s;
+      transition-delay: 0s;
+    }
+  }

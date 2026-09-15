@@ -1,0 +1,21 @@
+<a
+  class="custom-button size-style {{ class }}"
+  {% if link != blank %}
+    href="{{ link }}"
+  {% else %}
+    href="#"
+  {% endif %}
+  style="
+    --custom-button-background: {{ background_color }};
+    --custom-button-text: {{ text_color }};
+    --custom-button-hover-background: {{ hover_background_color }};
+    --custom-button-hover-text: {{ hover_text_color }};
+    --custom-button-radius: {{ border_radius | default: 0 }}px;
+    {{ size_style }}
+  "
+  {{ attributes }}
+>
+  <span class="custom-button__label">{{ label | default: 'Shop now' }}</span>
+  {{- 'icon-arrow.svg' | inline_asset_content -}}
+</a>
+{{ 'custom-button.css' | asset_url | stylesheet_tag }}

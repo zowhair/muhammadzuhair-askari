@@ -1,0 +1,207 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "padding_top": 28,
+        "padding_bottom": 28
+      }
+    },
+    "custom_banner_kMEW79": {
+      "type": "custom-banner",
+      "blocks": {
+        "custom_navbar_wHnVrX": {
+          "type": "custom_navbar",
+          "settings": {
+            "logo": "shopify://shop_images/Group_1000007777_1.png",
+            "logo_width": 115,
+            "logo_link": "",
+            "text": "Find the ideal gift for your loved ones.",
+            "button_label": "Choose gift",
+            "button_link": "",
+            "button_background_color": "#faf14b",
+            "button_text_color": "#121212",
+            "button_hover_background_color": "#121212",
+            "button_hover_text_color": "#ffffff",
+            "button_border_radius": 0,
+            "background_color": "",
+            "text_color": "",
+            "panel_background_color": "",
+            "padding-block-start": 16,
+            "padding-block-end": 16
+          }
+        },
+        "heading_6UxKTC": {
+          "type": "heading",
+          "settings": {
+            "heading": "The Gift Guide",
+            "heading_size": "h1"
+          }
+        },
+        "text_yWG3Nh": {
+          "type": "text",
+          "settings": {
+            "text": "Discover Joy: Your Ultimate Holiday Gift Destination. Explore our curated selection and find the perfect gifts to delight your loved ones this holiday season.",
+            "text_style": "body"
+          }
+        },
+        "custom_button_CpxHQ8": {
+          "type": "custom_button",
+          "settings": {
+            "button_label": "Shop now",
+            "button_link": "",
+            "button_open_in_new_tab": false,
+            "button_background_color": "#faf14b",
+            "button_text_color": "#121212",
+            "button_hover_background_color": "#121212",
+            "button_hover_text_color": "#ffffff",
+            "button_border_radius": 0
+          }
+        },
+        "banner_bar_JTi4VL": {
+          "type": "banner_bar",
+          "settings": {
+            "text": "Sustainable, ethically made clothes in sizes XXS to 6XL",
+            "link": "",
+            "open_in_new_tab": false,
+            "content_width": "page-width",
+            "alignment": "center",
+            "font": "var(--font-body-family)",
+            "font_size": "1.4rem",
+            "weight": "",
+            "line_height": "tight",
+            "letter_spacing": "normal",
+            "case": "uppercase",
+            "background_color": "#F5F5F5",
+            "text_color": "",
+            "show_top_border": false,
+            "border_color": "",
+            "padding-block-start": 12,
+            "padding-block-end": 12,
+            "padding-inline-start": 16,
+            "padding-inline-end": 16
+          }
+        }
+      },
+      "block_order": [
+        "custom_navbar_wHnVrX",
+        "heading_6UxKTC",
+        "text_yWG3Nh",
+        "custom_button_CpxHQ8",
+        "banner_bar_JTi4VL"
+      ],
+      "name": "t:sections.custom_banner.name",
+      "settings": {
+        "image": "shopify://shop_images/Group_1000008197.png",
+        "section_width": "page-width",
+        "height": "large",
+        "height_custom": 780,
+        "height_mobile": "medium",
+        "height_custom_mobile": 80,
+        "gap": 24,
+        "content_position": "bottom-left",
+        "content_alignment": "left",
+        "content_width": 45,
+        "content_position_mobile": "space-center",
+        "content_alignment_mobile": "center",
+        "content_width_mobile": 100,
+        "background_color": "",
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "show_navbar": true,
+        "show_bottom_bar": true,
+        "padding-block-start": 48,
+        "padding-block-end": 48,
+        "padding-inline-start": 0,
+        "padding-inline-end": 0
+      }
+    },
+    "custom_product_grid_Pk9QME": {
+      "type": "custom-product-grid",
+      "blocks": {
+        "product_dWj4ap": {
+          "type": "product",
+          "settings": {
+            "product": "black-leather-bag",
+            "dot_x": 35,
+            "dot_y": 56
+          }
+        },
+        "product_PXLcTF": {
+          "type": "product",
+          "settings": {
+            "product": "blue-silk-tuxedo",
+            "dot_x": 40,
+            "dot_y": 18
+          }
+        },
+        "product_pdFwBq": {
+          "type": "product",
+          "settings": {
+            "product": "chequered-red-shirt",
+            "dot_x": 50,
+            "dot_y": 50
+          }
+        },
+        "product_fgYrG3": {
+          "type": "product",
+          "settings": {
+            "product": "classic-leather-jacket",
+            "dot_x": 50,
+            "dot_y": 50
+          }
+        },
+        "product_rEEKyi": {
+          "type": "product",
+          "settings": {
+            "product": "classic-varsity-top",
+            "dot_x": 50,
+            "dot_y": 50
+          }
+        },
+        "product_wJhhNr": {
+          "type": "product",
+          "settings": {
+            "product": "dark-denim-top",
+            "dot_x": 50,
+            "dot_y": 50
+          }
+        }
+      },
+      "block_order": [
+        "product_dWj4ap",
+        "product_PXLcTF",
+        "product_pdFwBq",
+        "product_fgYrG3",
+        "product_rEEKyi",
+        "product_wJhhNr"
+      ],
+      "name": "Custom product grid",
+      "settings": {
+        "heading": "Tisso vison in the wild",
+        "heading_size": "h1",
+        "grid_gap": 24,
+        "grid_gap_mobile": 8,
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    }
+  },
+  "order": [
+    "main",
+    "custom_banner_kMEW79",
+    "custom_product_grid_Pk9QME"
+  ]
+}
